@@ -1,0 +1,6 @@
+.codegraph/
+.vscode/
+build*/
+dist*/
+
+TabType_Setup_v*.exe

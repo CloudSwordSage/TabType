@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/icons">
+        <!-- 将 app.ico 映射到虚拟路径 /icons/app.ico -->
+        <file alias="app.ico">app.ico</file>
+    </qresource>
+</RCC>

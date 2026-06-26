@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+    <!-- 深色圆角底板（Windows 11 风格托盘适配，兼顾深色/浅色任务栏） -->
+    <rect x="6" y="6" width="88" height="88" rx="20" fill="#1A1A26" stroke="#3A3A4A" stroke-width="2" />
+
+    <!-- 鼠标滚轮主体（侧面轮廓，饱满圆润） -->
+    <rect x="32" y="18" width="36" height="64" rx="8" fill="#3D3D52" stroke="#5A5A72" stroke-width="2" />
+
+    <!-- 滚轮左侧防滑纹理（表示滚动功能） -->
+    <line x1="34" y1="28" x2="44" y2="28" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="34" y1="38" x2="44" y2="38" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="34" y1="48" x2="44" y2="48" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="34" y1="58" x2="44" y2="58" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="34" y1="68" x2="44" y2="68" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+
+    <!-- 滚轮右侧防滑纹理 -->
+    <line x1="56" y1="28" x2="66" y2="28" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="56" y1="38" x2="66" y2="38" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="56" y1="48" x2="66" y2="48" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="56" y1="58" x2="66" y2="58" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+    <line x1="56" y1="68" x2="66" y2="68" stroke="#6A6A82" stroke-width="3" stroke-linecap="round" />
+
+    <!-- 中间镂空插入光标（I 形），表示“单击插入” -->
+    <!-- 加粗亮色主干，小尺寸托盘下依然清晰 -->
+    <line x1="50" y1="22" x2="50" y2="78" stroke="#00E5FF" stroke-width="8" stroke-linecap="butt" />
+    <!-- 光标顶部衬线 -->
+    <line x1="42" y1="22" x2="58" y2="22" stroke="#00E5FF" stroke-width="8" stroke-linecap="round" />
+    <!-- 光标底部衬线 -->
+    <line x1="42" y1="78" x2="58" y2="78" stroke="#00E5FF" stroke-width="8" stroke-linecap="round" />
+
+    <!-- 滚轮顶部高光，增强立体机械质感 -->
+    <path d="M 38 18 Q 50 14 62 18" stroke="#6A6A82" stroke-width="2" fill="none" stroke-linecap="round"
+        opacity="0.6" />
+</svg>
