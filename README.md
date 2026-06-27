@@ -43,7 +43,7 @@
 ## 📥 安装与使用
 
 ### 安装
-1. 前往 [Releases](#) 页面下载最新的 `TabType_Setup_vX.X.X.exe`。
+1. 前往 [Releases](https://github.com/CloudSwordSage/TabType/releases) 页面下载最新的 `TabType_Setup_vX.X.X.exe`。
 2. 运行安装程序（会弹出 UAC 管理员权限提示，这是为了写入 Program Files 和注册表）。
 3. 安装时可选择是否 **“开机时自动启动”**。
 
