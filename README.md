@@ -83,7 +83,7 @@
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/yourusername/TabType.git
+git clone https://github.com/CloudSwordSage/TabType.git
 cd TabType
 
 # 2. 配置 CMake (请替换为您实际的 Qt 路径)
