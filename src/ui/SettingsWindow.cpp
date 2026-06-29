@@ -128,6 +128,14 @@ void SettingsWindow::setupUI() {
     connect(saveBtn, &QPushButton::clicked, this, &SettingsWindow::saveConfig);
 }
 
+QListWidgetItem * SettingsWindow::createEditableLongPressItem(
+    const QString & text
+) const {
+    QListWidgetItem * item = new QListWidgetItem(text);
+    item->setFlags(item->flags() | Qt::ItemIsEditable);
+    return item;
+}
+
 void SettingsWindow::loadConfig() {
     ConfigManager & config = ConfigManager::instance();
     m_hotkeyEdit->setKeySequence(config.getHotkey());
@@ -135,7 +143,7 @@ void SettingsWindow::loadConfig() {
     m_singleClickEdit->setPlainText(config.getSingleClickText());
     m_longPressList->clear();
     for (const QString & item : config.getLongPressItems()) {
-        m_longPressList->addItem(item);
+        m_longPressList->addItem(createEditableLongPressItem(item));
     }
 }
 
@@ -161,7 +169,8 @@ void SettingsWindow::closeEvent(QCloseEvent * event) {
 }
 
 void SettingsWindow::addListItem() {
-    QListWidgetItem * item = new QListWidgetItem("新条目 (双击编辑)");
+    QListWidgetItem * item =
+        createEditableLongPressItem("新条目 (双击编辑)");
     m_longPressList->addItem(item);
     m_longPressList->setCurrentItem(item);
     m_longPressList->editItem(item);

@@ -11,6 +11,7 @@
 #include <QKeySequenceEdit>
 #include <QPlainTextEdit>
 #include <QListWidget>
+#include <QListWidgetItem>
 #include <QSpinBox>
 
 class HotkeyLineEdit;
@@ -30,6 +31,7 @@ class SettingsWindow : public QWidget {
 
     private:
         void setupUI();
+        QListWidgetItem * createEditableLongPressItem(const QString & text) const;
         void addListItem();
         void removeListItem();
         void moveListItemUp();
