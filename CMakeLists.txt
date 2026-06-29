@@ -47,6 +47,7 @@ set(SOURCES
 )
 
 set(RESOURCES
+    resources/app.rc
     resources/resources.qrc
 )
 
