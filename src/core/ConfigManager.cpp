@@ -20,8 +20,14 @@ ConfigManager & ConfigManager::instance() {
 }
 
 ConfigManager::ConfigManager(QObject * parent) : QObject(parent) {
+    resetToDefaults();
+}
+
+void ConfigManager::resetToDefaults() {
     m_hotkey = QKeySequence("Ctrl+Alt+T");
+    m_hotkeyNativeVk = 0;
     m_singleClickText = "0";
+    m_longPressThresholdMs = 400;
 
     m_longPressItems =
         {"视频链接失效", "口播字幕不同轨", "口播字幕不一致", "素材内容重复"};
@@ -66,6 +72,7 @@ bool ConfigManager::load() {
     }
 
     QJsonObject root = doc.object();
+    resetToDefaults();
 
     if (root.contains("hotkey")) {
         m_hotkey = QKeySequence(root["hotkey"].toString());
@@ -91,6 +98,7 @@ bool ConfigManager::load() {
     }
 
     qDebug() << "Configuration loaded successfully from:" << filePath;
+    emit configChanged();
     return true;
 }
 

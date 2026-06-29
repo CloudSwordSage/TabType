@@ -20,6 +20,7 @@ class HotkeyLineEdit : public QLineEdit {
 
         QKeySequence keySequence() const;
         void setKeySequence(const QKeySequence & seq);
+        void setHotkey(const QKeySequence & seq, DWORD nativeVk);
 
         DWORD nativeVkCode() const {
             return m_nativeVk;

@@ -1,6 +1,6 @@
 ; --- 1. 预处理器定义 (方便统一管理版本和信息) ---
 #define MyAppName "TabType"
-#define MyAppVersion "0.0.1"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "CloudSwordSage"
 #define MyAppExeName "TabType.exe"
 #define MyAppId "{{b17b703c-37df-49dc-a083-670f1f582502}}"

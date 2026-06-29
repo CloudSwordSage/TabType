@@ -68,8 +68,12 @@ QKeySequence HotkeyLineEdit::keySequence() const {
 }
 
 void HotkeyLineEdit::setKeySequence(const QKeySequence & seq) {
+    setHotkey(seq, 0);
+}
+
+void HotkeyLineEdit::setHotkey(const QKeySequence & seq, DWORD nativeVk) {
     m_seq = seq;
-    m_nativeVk = 0;
+    m_nativeVk = nativeVk;
     m_mainKey = 0;
     m_modifiers = Qt::NoModifier;
 
@@ -77,7 +81,9 @@ void HotkeyLineEdit::setKeySequence(const QKeySequence & seq) {
         QKeyCombination combo = seq[0];
         m_modifiers = combo.keyboardModifiers();
         m_mainKey = combo.key();
-        m_nativeVk = qtKeyToNativeVk(m_mainKey);
+        if (m_nativeVk == 0) {
+            m_nativeVk = qtKeyToNativeVk(m_mainKey);
+        }
     }
     updateDisplay();
 }

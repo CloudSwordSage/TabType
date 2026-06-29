@@ -20,6 +20,7 @@ TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
     m_trayMenu = new QMenu();
 
     QAction * settingsAction = m_trayMenu->addAction("打开设置");
+    QAction * reloadConfigAction = m_trayMenu->addAction("重载配置文件");
     m_trayMenu->addSeparator();
     QAction * quitAction = m_trayMenu->addAction("退出");
 
@@ -36,6 +37,12 @@ TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
         &QAction::triggered,
         this,
         &TrayManager::onOpenSettings
+    );
+    connect(
+        reloadConfigAction,
+        &QAction::triggered,
+        this,
+        &TrayManager::onReloadConfig
     );
     connect(quitAction, &QAction::triggered, this, &TrayManager::onQuit);
 
@@ -60,6 +67,28 @@ void TrayManager::onOpenSettings() {
         m_settingsWindow->raise();
         m_settingsWindow->activateWindow();
     }
+}
+
+void TrayManager::onReloadConfig() {
+    if (!m_settingsWindow) {
+        return;
+    }
+
+    const bool reloadSucceeded = m_settingsWindow->reloadConfigFromDisk(false);
+    if (reloadSucceeded) {
+        m_trayIcon->showMessage(
+            "TabType",
+            "已从配置文件重载设置。",
+            QSystemTrayIcon::Information
+        );
+        return;
+    }
+
+    m_trayIcon->showMessage(
+        "TabType",
+        "重载配置失败，请检查配置文件是否存在且格式正确。",
+        QSystemTrayIcon::Warning
+    );
 }
 
 void TrayManager::onQuit() {

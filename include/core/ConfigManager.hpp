@@ -46,6 +46,7 @@ class ConfigManager : public QObject {
         explicit ConfigManager(QObject * parent = nullptr);
         ~ConfigManager() override = default;
 
+        void resetToDefaults();
         QString getConfigFilePath() const;
 
         QKeySequence m_hotkey;

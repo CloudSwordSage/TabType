@@ -26,6 +26,7 @@ class TrayManager : public QObject {
     private slots:
         void onTrayIconActivated(QSystemTrayIcon::ActivationReason reason);
         void onOpenSettings();
+        void onReloadConfig();
         void onQuit();
 
     private:

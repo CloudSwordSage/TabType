@@ -24,6 +24,7 @@ class SettingsWindow : public QWidget {
         ~SettingsWindow() override = default;
 
         void loadConfig();
+        bool reloadConfigFromDisk(bool shouldShowFeedback = true);
         void saveConfig();
 
     protected:
@@ -31,7 +32,9 @@ class SettingsWindow : public QWidget {
 
     private:
         void setupUI();
-        QListWidgetItem * createEditableLongPressItem(const QString & text) const;
+        QListWidgetItem * createEditableLongPressItem(
+            const QString & text
+        ) const;
         void addListItem();
         void removeListItem();
         void moveListItemUp();

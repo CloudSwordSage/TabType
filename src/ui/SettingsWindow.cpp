@@ -15,6 +15,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QCloseEvent>
+#include <QSignalBlocker>
 #include <QMessageBox>
 #include <QSpinBox>
 #include <QIcon>
@@ -119,12 +120,17 @@ void SettingsWindow::setupUI() {
     mainLayout->addWidget(longPressGroup);
 
     QHBoxLayout * bottomLayout = new QHBoxLayout();
+    QPushButton * reloadBtn = new QPushButton("重载配置文件");
+    bottomLayout->addWidget(reloadBtn);
     bottomLayout->addStretch();
     QPushButton * saveBtn = new QPushButton("保存并应用");
     saveBtn->setMinimumWidth(120);
     bottomLayout->addWidget(saveBtn);
     mainLayout->addLayout(bottomLayout);
 
+    connect(reloadBtn, &QPushButton::clicked, this, [this]() {
+        reloadConfigFromDisk();
+    });
     connect(saveBtn, &QPushButton::clicked, this, &SettingsWindow::saveConfig);
 }
 
@@ -138,13 +144,36 @@ QListWidgetItem * SettingsWindow::createEditableLongPressItem(
 
 void SettingsWindow::loadConfig() {
     ConfigManager & config = ConfigManager::instance();
-    m_hotkeyEdit->setKeySequence(config.getHotkey());
+    const QSignalBlocker hotkeyBlocker(m_hotkeyEdit);
+    const QSignalBlocker thresholdBlocker(m_thresholdSpin);
+
+    m_hotkeyEdit->setHotkey(config.getHotkey(), config.getHotkeyNativeVk());
     m_thresholdSpin->setValue(config.getLongPressThresholdMs());
     m_singleClickEdit->setPlainText(config.getSingleClickText());
     m_longPressList->clear();
     for (const QString & item : config.getLongPressItems()) {
         m_longPressList->addItem(createEditableLongPressItem(item));
     }
+}
+
+bool SettingsWindow::reloadConfigFromDisk(bool shouldShowFeedback) {
+    ConfigManager & config = ConfigManager::instance();
+    if (!config.load()) {
+        if (shouldShowFeedback) {
+            QMessageBox::warning(
+                this,
+                "重载失败",
+                "无法从配置文件重载设置，请检查配置文件是否存在且格式正确。"
+            );
+        }
+        return false;
+    }
+
+    loadConfig();
+    if (shouldShowFeedback) {
+        QMessageBox::information(this, "成功", "已从配置文件重载设置。");
+    }
+    return true;
 }
 
 void SettingsWindow::saveConfig() {
@@ -169,8 +198,7 @@ void SettingsWindow::closeEvent(QCloseEvent * event) {
 }
 
 void SettingsWindow::addListItem() {
-    QListWidgetItem * item =
-        createEditableLongPressItem("新条目 (双击编辑)");
+    QListWidgetItem * item = createEditableLongPressItem("新条目 (双击编辑)");
     m_longPressList->addItem(item);
     m_longPressList->setCurrentItem(item);
     m_longPressList->editItem(item);
