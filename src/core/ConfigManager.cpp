@@ -187,6 +187,9 @@ bool ConfigManager::isFeatureEnabled() const {
 void ConfigManager::setFeatureEnabled(bool isEnabled) {
     if (m_isFeatureEnabled != isEnabled) {
         m_isFeatureEnabled = isEnabled;
-        save();
+        const bool saved = save();
+        if (!saved) {
+            emit configChanged();
+        }
     }
 }
