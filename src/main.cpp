@@ -32,7 +32,11 @@ int main(int argc, char * argv[]) {
     TrayManager trayManager(&settingsWindow);
 
     HotkeyManager hotkeyManager;
-    hotkeyManager.setHotkey(config.getHotkey(), config.getHotkeyNativeVk());
+    if (config.isFeatureEnabled()) {
+        hotkeyManager.setHotkey(config.getHotkey(), config.getHotkeyNativeVk());
+    } else {
+        hotkeyManager.setHotkey(QKeySequence(), 0);
+    }
     hotkeyManager.setLongPressThreshold(config.getLongPressThresholdMs());
 
     QObject::connect(
@@ -40,6 +44,9 @@ int main(int argc, char * argv[]) {
         &HotkeyManager::singleClickTriggered,
         &app,
         [&]() {
+            if (!config.isFeatureEnabled()) {
+                return;
+            }
             QString text = config.getSingleClickText();
             if (!text.isEmpty()) {
                 ClipboardInserter::insertText(text);
@@ -53,6 +60,9 @@ int main(int argc, char * argv[]) {
         &HotkeyManager::longPressStarted,
         &app,
         [&]() {
+            if (!config.isFeatureEnabled()) {
+                return;
+            }
             QStringList items = config.getLongPressItems();
             if (!items.isEmpty()) {
                 popupMenu.showAtCursor(items);
@@ -65,7 +75,12 @@ int main(int argc, char * argv[]) {
         &hotkeyManager,
         &HotkeyManager::wheelScrolledUp,
         &app,
-        [&]() { popupMenu.scrollUp(); },
+        [&]() {
+            if (!config.isFeatureEnabled()) {
+                return;
+            }
+            popupMenu.scrollUp();
+        },
         Qt::QueuedConnection
     );
 
@@ -73,7 +88,12 @@ int main(int argc, char * argv[]) {
         &hotkeyManager,
         &HotkeyManager::wheelScrolledDown,
         &app,
-        [&]() { popupMenu.scrollDown(); },
+        [&]() {
+            if (!config.isFeatureEnabled()) {
+                return;
+            }
+            popupMenu.scrollDown();
+        },
         Qt::QueuedConnection
     );
 
@@ -83,6 +103,9 @@ int main(int argc, char * argv[]) {
         &app,
         [&]() {
             popupMenu.hide();
+            if (!config.isFeatureEnabled()) {
+                return;
+            }
             QString selectedText = popupMenu.getSelectedText();
             if (!selectedText.isEmpty()) {
                 ClipboardInserter::insertText(selectedText);
@@ -92,7 +115,12 @@ int main(int argc, char * argv[]) {
     );
 
     QObject::connect(&config, &ConfigManager::configChanged, &app, [&]() {
-        hotkeyManager.setHotkey(config.getHotkey(), config.getHotkeyNativeVk());
+        if (config.isFeatureEnabled()) {
+            hotkeyManager.setHotkey(config.getHotkey(), config.getHotkeyNativeVk());
+        } else {
+            hotkeyManager.setHotkey(QKeySequence(), 0);
+            popupMenu.hide();
+        }
         hotkeyManager.setLongPressThreshold(config.getLongPressThresholdMs());
     });
 

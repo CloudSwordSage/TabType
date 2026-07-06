@@ -28,6 +28,7 @@ void ConfigManager::resetToDefaults() {
     m_hotkeyNativeVk = 0;
     m_singleClickText = "0";
     m_longPressThresholdMs = 400;
+    m_isFeatureEnabled = true;
 
     m_longPressItems =
         {"视频链接失效", "口播字幕不同轨", "口播字幕不一致", "素材内容重复"};
@@ -97,6 +98,10 @@ bool ConfigManager::load() {
         m_longPressThresholdMs = root["longPressThresholdMs"].toInt();
     }
 
+    if (root.contains("isFeatureEnabled")) {
+        m_isFeatureEnabled = root["isFeatureEnabled"].toBool();
+    }
+
     qDebug() << "Configuration loaded successfully from:" << filePath;
     emit configChanged();
     return true;
@@ -116,6 +121,7 @@ bool ConfigManager::save() {
     root["hotkeyNativeVk"] = static_cast<int>(m_hotkeyNativeVk);
     root["singleClickText"] = m_singleClickText;
     root["longPressThresholdMs"] = m_longPressThresholdMs;
+    root["isFeatureEnabled"] = m_isFeatureEnabled;
 
     QJsonArray itemsArray;
     for (const QString & item : m_longPressItems) {
@@ -170,6 +176,17 @@ int ConfigManager::getLongPressThresholdMs() const {
 void ConfigManager::setLongPressThresholdMs(int ms) {
     if (m_longPressThresholdMs != ms) {
         m_longPressThresholdMs = ms;
+        save();
+    }
+}
+
+bool ConfigManager::isFeatureEnabled() const {
+    return m_isFeatureEnabled;
+}
+
+void ConfigManager::setFeatureEnabled(bool isEnabled) {
+    if (m_isFeatureEnabled != isEnabled) {
+        m_isFeatureEnabled = isEnabled;
         save();
     }
 }

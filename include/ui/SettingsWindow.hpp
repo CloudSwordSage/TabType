@@ -13,6 +13,7 @@
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QSpinBox>
+#include <QCheckBox>
 
 class HotkeyLineEdit;
 
@@ -26,6 +27,7 @@ class SettingsWindow : public QWidget {
         void loadConfig();
         bool reloadConfigFromDisk(bool shouldShowFeedback = true);
         void saveConfig();
+        void setFeatureEnabledChecked(bool isEnabled);
 
     protected:
         void closeEvent(QCloseEvent * event) override;
@@ -44,4 +46,5 @@ class SettingsWindow : public QWidget {
         QSpinBox * m_thresholdSpin;
         QPlainTextEdit * m_singleClickEdit;
         QListWidget * m_longPressList;
+        QCheckBox * m_featureEnabledCheck;
 };

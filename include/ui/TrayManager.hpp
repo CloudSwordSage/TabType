@@ -10,6 +10,7 @@
 #include <QObject>
 #include <QSystemTrayIcon>
 #include <QMenu>
+#include <QAction>
 
 class SettingsWindow;
 
@@ -27,10 +28,12 @@ class TrayManager : public QObject {
         void onTrayIconActivated(QSystemTrayIcon::ActivationReason reason);
         void onOpenSettings();
         void onReloadConfig();
+        void onFeatureEnabledToggled(bool isEnabled);
         void onQuit();
 
     private:
         QSystemTrayIcon * m_trayIcon;
         QMenu * m_trayMenu;
+        QAction * m_featureEnabledAction;
         SettingsWindow * m_settingsWindow;
 };

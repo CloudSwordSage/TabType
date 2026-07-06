@@ -39,6 +39,9 @@ class ConfigManager : public QObject {
         int getLongPressThresholdMs() const;
         void setLongPressThresholdMs(int ms);
 
+        bool isFeatureEnabled() const;
+        void setFeatureEnabled(bool isEnabled);
+
     signals:
         void configChanged();
 
@@ -54,4 +57,5 @@ class ConfigManager : public QObject {
         QString m_singleClickText;
         QStringList m_longPressItems;
         int m_longPressThresholdMs = 400;
+        bool m_isFeatureEnabled = true;
 };
