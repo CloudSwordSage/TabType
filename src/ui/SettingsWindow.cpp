@@ -31,6 +31,13 @@ SettingsWindow::SettingsWindow(QWidget * parent) : QWidget(parent) {
 void SettingsWindow::setupUI() {
     QVBoxLayout * mainLayout = new QVBoxLayout(this);
 
+    QGroupBox * appStatusGroup = new QGroupBox("应用状态");
+    QHBoxLayout * appStatusLayout = new QHBoxLayout(appStatusGroup);
+    m_featureEnabledCheck = new QCheckBox("启用功能");
+    appStatusLayout->addWidget(m_featureEnabledCheck);
+    appStatusLayout->addStretch();
+    mainLayout->addWidget(appStatusGroup);
+
     QGroupBox * hotkeyGroup = new QGroupBox("全局热键");
     QHBoxLayout * hotkeyLayout = new QHBoxLayout(hotkeyGroup);
     hotkeyLayout->addWidget(new QLabel("触发按键:"));
@@ -116,6 +123,14 @@ void SettingsWindow::setupUI() {
             ConfigManager::instance().setHotkey(seq, vk);
         }
     );
+    connect(
+        m_featureEnabledCheck,
+        &QCheckBox::toggled,
+        this,
+        [this](bool isEnabled) {
+            ConfigManager::instance().setFeatureEnabled(isEnabled);
+        }
+    );
 
     mainLayout->addWidget(longPressGroup);
 
@@ -144,9 +159,11 @@ QListWidgetItem * SettingsWindow::createEditableLongPressItem(
 
 void SettingsWindow::loadConfig() {
     ConfigManager & config = ConfigManager::instance();
+    const QSignalBlocker enabledBlocker(m_featureEnabledCheck);
     const QSignalBlocker hotkeyBlocker(m_hotkeyEdit);
     const QSignalBlocker thresholdBlocker(m_thresholdSpin);
 
+    m_featureEnabledCheck->setChecked(config.isFeatureEnabled());
     m_hotkeyEdit->setHotkey(config.getHotkey(), config.getHotkeyNativeVk());
     m_thresholdSpin->setValue(config.getLongPressThresholdMs());
     m_singleClickEdit->setPlainText(config.getSingleClickText());
@@ -154,6 +171,11 @@ void SettingsWindow::loadConfig() {
     for (const QString & item : config.getLongPressItems()) {
         m_longPressList->addItem(createEditableLongPressItem(item));
     }
+}
+
+void SettingsWindow::setFeatureEnabledChecked(bool isEnabled) {
+    const QSignalBlocker blocker(m_featureEnabledCheck);
+    m_featureEnabledCheck->setChecked(isEnabled);
 }
 
 bool SettingsWindow::reloadConfigFromDisk(bool shouldShowFeedback) {
@@ -179,6 +201,7 @@ bool SettingsWindow::reloadConfigFromDisk(bool shouldShowFeedback) {
 void SettingsWindow::saveConfig() {
     ConfigManager & config = ConfigManager::instance();
 
+    config.setFeatureEnabled(m_featureEnabledCheck->isChecked());
     config.setHotkey(m_hotkeyEdit->keySequence(), m_hotkeyEdit->nativeVkCode());
     config.setLongPressThresholdMs(m_thresholdSpin->value());
     config.setSingleClickText(m_singleClickEdit->toPlainText());

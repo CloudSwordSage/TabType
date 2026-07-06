@@ -66,8 +66,9 @@ HotkeyManager::~HotkeyManager() {
 void HotkeyManager::setHotkey(const QKeySequence & hotkey, DWORD nativeVk) {
     m_hotkey = hotkey;
     m_targetModifiers = Qt::NoModifier;
-    m_targetVk = nativeVk;
+    m_targetVk = 0;
     m_state = State::Idle;
+    m_longPressTimer->stop();
 
     if (hotkey.isEmpty())
         return;

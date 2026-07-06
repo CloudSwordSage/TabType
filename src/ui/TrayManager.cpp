@@ -6,9 +6,11 @@
  */
 #include "ui/TrayManager.hpp"
 #include "ui/SettingsWindow.hpp"
+#include "core/ConfigManager.hpp"
 #include <QApplication>
 #include <QStyle>
 #include <QIcon>
+#include <QSignalBlocker>
 
 TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
     : QObject(parent), m_settingsWindow(settingsWindow) {
@@ -17,8 +19,13 @@ TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
     m_trayIcon->setIcon(icon);
     m_trayIcon->setToolTip("TabType - 快速文本插入工具");
 
+    ConfigManager * configManager = &ConfigManager::instance();
+
     m_trayMenu = new QMenu();
 
+    m_featureEnabledAction = m_trayMenu->addAction("启用功能");
+    m_featureEnabledAction->setCheckable(true);
+    m_featureEnabledAction->setChecked(configManager->isFeatureEnabled());
     QAction * settingsAction = m_trayMenu->addAction("打开设置");
     QAction * reloadConfigAction = m_trayMenu->addAction("重载配置文件");
     m_trayMenu->addSeparator();
@@ -43,6 +50,27 @@ TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
         &QAction::triggered,
         this,
         &TrayManager::onReloadConfig
+    );
+    connect(
+        m_featureEnabledAction,
+        &QAction::toggled,
+        this,
+        &TrayManager::onFeatureEnabledToggled
+    );
+    connect(
+        configManager,
+        &ConfigManager::configChanged,
+        this,
+        [this, configManager]() {
+            const bool isEnabled = configManager->isFeatureEnabled();
+            if (m_featureEnabledAction->isChecked() != isEnabled) {
+                const QSignalBlocker blocker(m_featureEnabledAction);
+                m_featureEnabledAction->setChecked(isEnabled);
+            }
+            if (m_settingsWindow) {
+                m_settingsWindow->setFeatureEnabledChecked(isEnabled);
+            }
+        }
     );
     connect(quitAction, &QAction::triggered, this, &TrayManager::onQuit);
 
@@ -89,6 +117,13 @@ void TrayManager::onReloadConfig() {
         "重载配置失败，请检查配置文件是否存在且格式正确。",
         QSystemTrayIcon::Warning
     );
+}
+
+void TrayManager::onFeatureEnabledToggled(bool isEnabled) {
+    ConfigManager::instance().setFeatureEnabled(isEnabled);
+    if (m_settingsWindow) {
+        m_settingsWindow->setFeatureEnabledChecked(isEnabled);
+    }
 }
 
 void TrayManager::onQuit() {
