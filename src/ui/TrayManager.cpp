@@ -19,13 +19,13 @@ TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
     m_trayIcon->setIcon(icon);
     m_trayIcon->setToolTip("TabType - 快速文本插入工具");
 
-    ConfigManager & config = ConfigManager::instance();
+    ConfigManager * configManager = &ConfigManager::instance();
 
     m_trayMenu = new QMenu();
 
     m_featureEnabledAction = m_trayMenu->addAction("启用功能");
     m_featureEnabledAction->setCheckable(true);
-    m_featureEnabledAction->setChecked(config.isFeatureEnabled());
+    m_featureEnabledAction->setChecked(configManager->isFeatureEnabled());
     QAction * settingsAction = m_trayMenu->addAction("打开设置");
     QAction * reloadConfigAction = m_trayMenu->addAction("重载配置文件");
     m_trayMenu->addSeparator();
@@ -57,16 +57,21 @@ TrayManager::TrayManager(SettingsWindow * settingsWindow, QObject * parent)
         this,
         &TrayManager::onFeatureEnabledToggled
     );
-    connect(&config, &ConfigManager::configChanged, this, [this, &config]() {
-        const bool isEnabled = config.isFeatureEnabled();
-        if (m_featureEnabledAction->isChecked() != isEnabled) {
-            const QSignalBlocker blocker(m_featureEnabledAction);
-            m_featureEnabledAction->setChecked(isEnabled);
+    connect(
+        configManager,
+        &ConfigManager::configChanged,
+        this,
+        [this, configManager]() {
+            const bool isEnabled = configManager->isFeatureEnabled();
+            if (m_featureEnabledAction->isChecked() != isEnabled) {
+                const QSignalBlocker blocker(m_featureEnabledAction);
+                m_featureEnabledAction->setChecked(isEnabled);
+            }
+            if (m_settingsWindow) {
+                m_settingsWindow->setFeatureEnabledChecked(isEnabled);
+            }
         }
-        if (m_settingsWindow) {
-            m_settingsWindow->setFeatureEnabledChecked(isEnabled);
-        }
-    });
+    );
     connect(quitAction, &QAction::triggered, this, &TrayManager::onQuit);
 
     m_trayIcon->show();
